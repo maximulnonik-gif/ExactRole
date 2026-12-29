@@ -1,0 +1,8 @@
+{
+  "countries": [
+    { "code": "DE", "name": "Germany", "flag": "🇩🇪",
+      "demand": 88, "salary": 78, "remote": 70, "visa": 85,
+      "tech": 90, "english": 88, "costOfLiving": 72,
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 } }
+  ]
+}
