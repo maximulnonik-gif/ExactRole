@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExactRole — country profile</title>
+<style>
+  :root{ --bg:#0e1116; --panel:#161b22; --panel2:#1c2230; --line:#2a3140;
+         --txt:#e6edf3; --muted:#8b98a9; --accent:#4f9cf9; --accent2:#7ee2b8; --err:#ff6b6b; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:22px 26px;border-bottom:1px solid var(--line)}
+  .logo{font-size:22px;font-weight:700}.logo span{color:var(--accent)}
+  main{padding:26px;max-width:980px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:0 0 12px}
+  .muted{color:var(--muted);font-size:13px}
+  .err{color:var(--err)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat b{display:block;font-size:20px;color:var(--accent2)}
+  .bar{height:6px;background:#2b3444;border-radius:3px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .factor{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .factor span:first-child{width:130px;color:var(--muted);font-size:13px}
+  .factor .bar{flex:1;margin-top:0}
+  .factor b{width:34px;text-align:right;font-size:13px;color:var(--txt)}
+  .tags{display:flex;flex-wrap:wrap;gap:7px}
+  .tag{padding:5px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--panel2)}
+  .job{padding:12px 0;border-bottom:1px solid var(--line)}
+  .job:last-child{border-bottom:0}
+  .job a{color:var(--txt);text-decoration:none;font-weight:600}.job a:hover{color:var(--accent)}
+  .job .meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .job .pay{color:var(--accent2);font-size:13px;margin-top:3px}
+  a.back{color:var(--accent);text-decoration:none;font-size:13px}
+  footer{padding:26px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Exact<span>Role</span></div>
+  <a class="back" href="index.html">← Back to search</a>
+</header>
+<main id="app">
+  <div class="card"><p class="muted">Loading country…</p></div>
+</main>
+<footer>ExactRole — country scoring engine + Zorky job feed.</footer>
+
+<script>
+const CONFIG = {
+  ZORKY_API_BASE: "",
+  ZORKY_API_KEY: "",
+  JOBS_PATH: "/jobs",
+  REQUEST_TIMEOUT_MS: 12000,
+  DATA_URL: "countries.json",
+  TOP_JOBS: 10
+};
+
+const FALLBACK_COUNTRIES = [
+  { code:"DE", name:"Germany", flag:"🇩🇪", demand:88, salary:78, remote:70, visa:85, tech:90, english:88, costOfLiving:72 },
+  { code:"PL", name:"Poland", flag:"🇵🇱", demand:74, salary:55, remote:70, visa:92, tech:75, english:72, costOfLiving:85 },
+  { code:"NL", name:"Netherlands", flag:"🇳🇱", demand:80, salary:80, remote:88, visa:82, tech:87, english:93, costOfLiving:70 },
+  { code:"ES", name:"Spain", flag:"🇸🇪", demand:72, salary:60, remote:75, visa:88, tech:76, english:80, costOfLiving:80 },
+  { code:"PT", name:"Portugal", flag:"🇵🇹", demand:66, salary:58, remote:80, visa:90, tech:74, english:82, costOfLiving:78 },
+  { code:"CZ", name:"Czechia", flag:"🇨🇿", demand:70, salary:54, remote:68, visa:91, tech:76, english:70, costOfLiving:82 },
+  { code:"CA", name:"Canada", flag:"🇨🇦", demand:82, salary:85, remote:80, visa:80, tech:85, english:100, costOfLiving:65 },
+  { code:"AE", name:"United Arab Emirates", flag:"🇦🇪", demand:64, salary:76, remote:35, visa:58, tech:78, english:86, costOfLiving:62 },
+  { code:"JP", name:"Japan", flag:"🇯🇵", demand:76, salary:72, remote:40, visa:50, tech:92, english:58, costOfLiving:52 },
+  { code:"GE", name:"Georgia", flag:"🇬🇪", demand:48, salary:38, remote:72, visa:94, tech:62, english:66, costOfLiving:88 },
+  { code:"IE", name:"Ireland", flag:"🇮🇪", demand:70, salary:80, remote:90, visa:70, tech:84, english:100, costOfLiving:62 },
+  { code:"SG", name:"Singapore", flag:"🇸🇬", demand:78, salary:82, remote:45, visa:68, tech:88, english:95, costOfLiving:50 }
+];
+
+const FALLBACK_JOBS = [
+  { id:"z1", title:"Senior Backend Engineer", company:"Nordlicht Systems", location:"Berlin, Germany", country:"DE", remote:false, arrangement:"onsite", salary:78000, languages:["Go","PostgreSQL"], field:"backend", schedule:"full-time", posted:"2026-12-24", url:"https://zorky.work/en/jobs/for/backend-developer" },
+  { id:"z2", title:"Backend Engineer (Go)", company:"Baltic Code", location:"Warsaw, Poland", country:"PL", remote:false, arrangement:"onsite", salary:46000, languages:["Go","Docker"], field:"backend", schedule:"full-time", posted:"2026-12-22", url:"https://zorky.work/en/jobs/for/backend-developer" },
+  { id:"z3", title:"Platform Engineer", company:"Delta Nine", location:"Amsterdam, Netherlands", country:"NL", remote:true, arrangement:"remote", salary:82000, languages:["Kubernetes","Bash"], field:"devops", schedule:"full-time", posted:"2026-12-26", url:"https://zorky.work/en/jobs/for/devops" },
+  { id:"z4", title:"Full-stack Developer", company:"Iberia Digital", location:"Madrid, Spain", country:"ES", remote:true, arrangement:"remote", salary:54000, languages:["TypeScript","React"], field:"fullstack", schedule:"full-time", posted:"2026-12-20", url:"https://zorky.work/en/jobs/for/fullstack-developer" },
+  { id:"z5", title:"SRE", company:"Maple Stack", location:"Toronto, Canada", country:"CA", remote:true, arrangement:"remote", salary:95000, languages:["Python","Terraform"], field:"devops", schedule:"full-time", posted:"2026-12-27", url:"https://zorky.work/en/jobs/for/devops" },
+  { id:"z6", title:"Data Engineer", company:"Cedar Analytics", location:"Dubai, UAE", country:"AE", remote:false, arrangement:"onsite", salary:72000, languages:["Python","SQL"], field:"data", schedule:"full-time", posted:"2026-12-18", url:"https://zorky.work/en/jobs/for/data-engineer" },
+  { id:"z7", title:"Frontend Engineer", company:"Sakura Interactive", location:"Tokyo, Japan", country:"JP", remote:false, arrangement:"hybrid", salary:62000, languages:["JavaScript","Vue"], field:"frontend", schedule:"full-time", posted:"2026-12-23", url:"https://zorky.work/en/jobs/for/frontend-developer" },
+  { id:"z8", title:"Node.js Developer", company:"Tbilisi Devs", location:"Tbilisi, Georgia", country:"GE", remote:true, arrangement:"remote", salary:34000, languages:["TypeScript","Node.js"], field:"backend", schedule:"contract", posted:"2026-12-19", url:"https://zorky.work/en/jobs/for/backend-developer" },
+  { id:"z9", title:"Junior Backend Developer", company:"Brightloop", location:"Bengaluru, India", country:"IN", remote:false, arrangement:"onsite", salary:24000, languages:["Python"], field:"backend", schedule:"full-time", posted:"2026-12-21", url:"https://zorky.work/en/jobs/for/backend-developer" },
+  { id:"z10", title:"Infrastructure Engineer", company:"Skyforge", location:"Singapore", country:"SG", remote:false, arrangement:"onsite", salary:88000, languages:["Bash","Docker"], field:"devops", schedule:"full-time", posted:"2026-12-27", url:"https://zorky.work/en/jobs/for/devops" }
+];
+
+const FACTOR_KEYS = ["demand","salary","remote","visa","tech","english","costOfLiving"];
+const DEFAULT_WEIGHTS = { demand:0.25, visa:0.20, salary:0.20, remote:0.15, tech:0.10, english:0.05, costOfLiving:0.05 };
+
+function num(v,f){ if(v===null||v===undefined||v==="") return f; const n=typeof v==="number"?v:parseFloat(String(v).replace(/[^0-9.\-]/g,"")); return Number.isFinite(n)?n:f; }
+
+function normalizeCountry(raw){
+  const c = raw || {};
+  const bag = c.factors || c.scoringFactors || c.scores || c.ratings || c;
+  const get = function(){ for (const n of arguments){ if (bag[n]!==undefined) return bag[n]; if (c[n]!==undefined) return c[n]; } };
+  const out = {
+    code: String(c.code||c.iso||c.iso2||c.country_code||"").toUpperCase(),
+    name: c.name||c.country||c.title||"Unknown",
+    flag: c.flag||c.flagEmoji||""
+  };
+  const alias = {
+    demand:["demand","demand_score","demandScore"],
+    salary:["salary","salary_score","salaryScore"],
+    remote:["remote","remote_score","remoteScore"],
+    visa:["visa","visa_score","visaScore"],
+    tech:["tech","tech_score","techScore","technology"],
+    english:["english","english_score","englishScore"],
+    costOfLiving:["costOfLiving","cost_of_living","costOfLivingScore","col"]
+  };
+  FACTOR_KEYS.forEach(function(k){ out[k] = num(get.apply(null, alias[k]), 70); });
+  const w = c.weights || c.factorWeights || {};
+  out.weights = {};
+  FACTOR_KEYS.forEach(function(k){
+    const raw_w = (w && w[k] !== undefined) ? w[k] : (w && w[alias[k][1]] !== undefined ? w[alias[k][1]] : DEFAULT_WEIGHTS[k]);
+    out.weights[k] = Math.max(0, num(raw_w, DEFAULT_WEIGHTS[k]));
+  });
+  out.jobs = num(c.jobs!==undefined?c.jobs:(c.jobCount!==undefined?c.jobCount:c.vacancies), 0);
+  out.office = num(c.office,0);
+  out.hybrid = num(c.hybrid,0);
+  out.remoteCount = num(c.remoteCount!==undefined?c.remoteCount:c.remote_jobs,0);
+  out.remotePct = num(c.remotePct!==undefined?c.remotePct:c.remote_pct, out.remote);
+  out.medianSalaryUsd = num(c.medianSalaryUsd!==undefined?c.medianSalaryUsd:c.median_salary_usd,0);
+  out.currency = c.currency||"USD";
+  out.topRoles = Array.isArray(c.topRoles)?c.topRoles:(Array.isArray(c.top_roles)?c.top_roles:[]);
+  out.topStack = Array.isArray(c.topStack)?c.topStack:(Array.isArray(c.top_stack)?c.top_stack:[]);
+  out.demandNote = c.demandNote||c.note||"";
+  return out;
+}
+
+function normalizeJob(j){
+  const o = j || {};
+  let arrangement = (o.arrangement||o.workArrangement||o.work_mode||"").toLowerCase();
+  if (o.remote===true) arrangement = "remote";
+  if (arrangement==="onsite"||arrangement==="on-site"||arrangement==="office") arrangement = "office";
+  if (arrangement==="hybrid") arrangement = "hybrid";
+  if (!arrangement) arrangement = o.remote===false ? "office" : "remote";
+  const langs = o.languages||o.skills||o.tags||o.tech||[];
+  const salary = num(o.salary!==undefined?o.salary:(o.salaryUsd!==undefined?o.salaryUsd:(o.salaryUSD!==undefined?o.salaryUSD:(o.salary_min!==undefined?o.salary_min:o.compensation))),0);
+  return {
+    id:o.id||o.slug||((o.title||"")+"|"+(o.company||"")),
+    title:o.title||o.position||o.name||"Untitled role",
+    company:o.company||o.company_name||o.employer||"Unknown company",
+    location:o.location||o.city||o.place||"",
+    country:String(o.country||o.country_code||o.countryCode||"").toUpperCase(),
+    remote:arrangement==="remote",
+    arrangement:arrangement,
+    schedule:(o.schedule||o.type||o.employment_type||"full-time").toLowerCase(),
+    salary:salary,
+    languages:(Array.isArray(langs)?langs:String(langs).split(/[,;/|]/)).map(function(s){return String(s).trim();}).filter(Boolean),
+    field:(o.field||o.category||o.role||"").toLowerCase(),
+    posted:o.posted||o.posted_at||o.date||"",
+    url:o.url||o.link||o.apply_url||"#"
+  };
+}
+
+function scoreCountry(profile, country){
+  let sum=0, wsum=0;
+  FACTOR_KEYS.forEach(function(k){
+    const w = num((country.weights&&country.weights[k])||DEFAULT_WEIGHTS[k],0);
+    sum += num(country[k],70)*w; wsum += w;
+  });
+  if(!wsum) return 0;
+  let s = sum/wsum;
+  const p = profile||{};
+  if(p.field && country._topField===p.field) s+=4;
+  if(num(p.salary,0)>0 && num(country.salary,0)>=60) s+=2;
+  if((p.arrangement||[]).includes("remote") && num(country.remote,0)>=70) s+=3;
+  if((p.arrangement||[]).includes("office") && num(country.demand,0)>=80) s+=2;
+  if(num(p.exp,0)>=8 && num(country.english,0)>=85) s+=2;
+  return Math.max(0,Math.min(100,s));
+}
+
+function scoreJob(job, profile){
+  const p = profile||{};
+  let score=0, max=0;
+  const jField = job.field||"", pf = p.field||"";
+  if(pf){
+    max+=25;
+    if(jField){
+      if(jField===pf) score+=25;
+      else if(jField==="fullstack"||pf==="fullstack") score+=14;
+      else if((pf==="backend"&&jField==="devops")||(pf==="devops"&&jField==="backend")) score+=10;
+      else if((pf==="data"&&jField==="backend")||(pf==="backend"&&jField==="data")) score+=10;
+    }
+  }
+  const wantArr = Array.isArray(p.arrangement)?p.arrangement:(p.arrangement?[p.arrangement]:[]);
+  const wantSch = Array.isArray(p.schedule)?p.schedule:(p.schedule?[p.schedule]:[]);
+  if(wantArr.length){ max+=20; if(wantArr.indexOf(job.arrangement)!==-1) score+=20; else if(job.remote&&wantArr.indexOf("remote")===-1) score+=6; }
+  if(wantSch.length){ max+=15; if(wantSch.indexOf(job.schedule)!==-1) score+=15; }
+  const myLangs = Array.isArray(p.langs)?p.langs:(p.langs?Array.from(p.langs):[]);
+  if(myLangs.length){
+    max+=20;
+    const jl = (job.languages||[]).map(function(s){return s.toLowerCase();});
+    const hits = myLangs.filter(function(l){return jl.indexOf(String(l).toLowerCase())!==-1;}).length;
+    score += Math.min(20, hits*10);
+  }
+  if(num(p.salary,0)>0){
+    max+=20;
+    if(num(job.salary,0)>=num(p.salary,0)) score+=20;
+    else score += Math.max(0, 20*(num(job.salary,0)/num(p.salary,0))-4);
+  }
+  return max?Math.max(0,Math.min(100,(score/max)*100)):0;
+}
+
+async function fetchZorkyJobs(countryCode){
+  if(!CONFIG.ZORKY_API_BASE) return [];
+  const url = CONFIG.ZORKY_API_BASE.replace(/\/+$/,"") + CONFIG.JOBS_PATH + (countryCode?("?country="+encodeURIComponent(countryCode)):"");
+  const ctrl = new AbortController();
+  const timer = setTimeout(function(){ctrl.abort();}, CONFIG.REQUEST_TIMEOUT_MS);
+  try{
+    const headers = { "Accept":"application/json" };
+    if(CONFIG.ZORKY_API_KEY) headers["Authorization"]="Bearer "+CONFIG.ZORKY_API_KEY;
+    const res = await fetch(url, { headers:headers, signal:ctrl.signal });
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const body = await res.json();
+    const list = Array.isArray(body)?body:((body && (body.jobs||body.data||body.results))||[]);
+    return (Array.isArray(list)?list:[]).map(normalizeJob);
+  }catch(e){ console.warn("Zorky fetch failed:",e); return []; }
+  finally{ clearTimeout(timer); }
+}
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+function render(c, jobs){
+  const app = document.getElementById("app");
+  const score = Math.round(scoreCountry({}, c));
+  const factors = FACTOR_KEYS.map(function(k){
+    return '<div class="factor"><span>'+k.replace(/([A-Z])/g," $1").replace(/^./,function(s){return s.toUpperCase();})+'</span>' +
+      '<span class="bar"><i style="width:'+c[k]+'%"></i></span><b>'+c[k]+'</b></div>';
+  }).join("");
+  const stat = function(label,val){ return '<div class="stat"><span class="muted">'+label+'</span><b>'+esc(val)+'</b></div>'; };
+
+  const jobsHtml = jobs.length ? jobs.map(function(j){
+    const arr = j.arrangement==="remote"?"Remote":(j.arrangement==="hybrid"?"Hybrid":"Office");
+    return '<div class="job"><a href="'+esc(j.url)+'" target="_blank" rel="noopener">'+esc(j.title)+'</a>' +
+      '<div class="meta">'+esc(j.company)+' · '+esc(j.location)+' · '+arr+' · '+esc(j.schedule)+'</div>' +
+      '<div class="pay">'+(j.salary?("USD "+j.salary.toLocaleString()+" / yr"):"Salary not disclosed")+'</div></div>';
+  }).join("") : '<p class="muted">No openings listed for this country right now.</p>';
+
+  app.innerHTML =
+    '<div class="card">' +
+      '<h1>'+esc(c.flag||"🌍")+' '+esc(c.name)+'</h1>' +
+      '<p class="muted">'+esc(c.code)+' · fit score '+score+'/100'+(c.demandNote?(' · '+esc(c.demandNote)):'')+'</p>' +
+      '<div class="stats">' +
+        stat("Open roles", c.jobs || "—") +
+        stat("Office", c.office || "—") +
+        stat("Hybrid", c.hybrid || "—") +
+        stat("Remote", c.remoteCount || "—") +
+        stat("Remote %", (c.remotePct||0)+"%") +
+        stat("Median salary", c.medianSalaryUsd ? ("USD "+c.medianSalaryUsd.toLocaleString()) : "—") +
+      '</div>' +
+    '</div>' +
+    '<div class="card"><h2>Score breakdown</h2>'+factors+'</div>' +
+    '<div class="card"><h2>Top roles</h2><div class="tags">'+(c.topRoles.length?c.topRoles.map(function(r){return '<span class="tag">'+esc(r)+'</span>';}).join(""):'<span class="muted">Not supplied</span>')+'</div>' +
+      '<h2 style="margin-top:18px">Top stack</h2><div class="tags">'+(c.topStack.length?c.topStack.map(function(r){return '<span class="tag">'+esc(r)+'</span>';}).join(""):'<span class="muted">Not supplied</span>')+'</div></div>' +
+    '<div class="card"><h2>Openings in '+esc(c.name)+'</h2>'+jobsHtml+'</div>';
+}
+
+(async function(){
+  const app = document.getElementById("app");
+  const params = new URLSearchParams(window.location.search);
+  const code = String(params.get("code")||"").toUpperCase();
+  if(!code){ app.innerHTML = '<div class="card"><p class="err">No country code given. <a class="back" href="index.html">Go back</a></p></div>'; return; }
+
+  let countries = [];
+  try{
+    const res = await fetch(CONFIG.DATA_URL,{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data = await res.json();
+    const list = Array.isArray(data)?data:(data&&Array.isArray(data.countries)?data.countries:(data&&typeof data.countries==="object"?Object.values(data.countries):[]));
+    if(!list.length) throw new Error("empty");
+    countries = list.map(normalizeCountry);
+  }catch(e){
+    console.warn("countries.json not loaded:",e);
+    countries = FALLBACK_COUNTRIES.map(normalizeCountry);
+  }
+
+  const country = countries.filter(function(c){return c.code===code;})[0];
+  if(!country){
+    app.innerHTML = '<div class="card"><p class="err">Unknown country code "'+esc(code)+'". <a class="back" href="index.html">Go back</a></p></div>';
+    return;
+  }
+
+  document.title = "ExactRole — "+country.name;
+  const live = await fetchZorkyJobs(country.code);
+  let jobs = live.length ? live : FALLBACK_JOBS.map(normalizeJob).filter(function(j){return j.country===country.code;});
+  jobs = jobs.map(function(j){ return {j:j,s:scoreJob(j,{})}; })
+             .sort(function(a,b){return b.s-a.s;})
+             .slice(0,CONFIG.TOP_JOBS)
+             .map(function(x){return x.j;});
+  render(country, jobs);
+})();
+</script>
+</body>
+</html>

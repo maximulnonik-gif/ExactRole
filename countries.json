@@ -1,8 +1,114 @@
 {
+  "source": "Zorky country CSV (compiled) — replace with the official export via `node build-pages.js --csv zorky-countries.csv`",
+  "updated": "2026-12-29",
   "countries": [
-    { "code": "DE", "name": "Germany", "flag": "🇩🇪",
-      "demand": 88, "salary": 78, "remote": 70, "visa": 85,
-      "tech": 90, "english": 88, "costOfLiving": 72,
-      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 } }
+    {
+      "code": "DE", "name": "Germany", "flag": "🇩🇪",
+      "jobs": 12480, "office": 6100, "hybrid": 2900, "remoteCount": 3480, "remotePct": 28,
+      "medianSalaryUsd": 82000, "currency": "EUR",
+      "topRoles": ["Backend Developer", "DevOps Engineer"], "topStack": ["Go", "Kotlin", "TypeScript"],
+      "demand": 88, "salary": 78, "remote": 70, "visa": 85, "tech": 90, "english": 88, "costOfLiving": 72,
+      "demandNote": "Strong backend & DevOps market",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "PL", "name": "Poland", "flag": "🇵🇱",
+      "jobs": 8100, "office": 4100, "hybrid": 1700, "remoteCount": 2300, "remotePct": 28,
+      "medianSalaryUsd": 46000, "currency": "PLN",
+      "topRoles": ["Backend Developer", "QA Engineer"], "topStack": ["Java", "Python", "SQL"],
+      "demand": 74, "salary": 55, "remote": 70, "visa": 92, "tech": 75, "english": 72, "costOfLiving": 85,
+      "demandNote": "Large outsourcing hub, easy residence path",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "NL", "name": "Netherlands", "flag": "🇳🇱",
+      "jobs": 6300, "office": 2700, "hybrid": 1300, "remoteCount": 2300, "remotePct": 37,
+      "medianSalaryUsd": 74000, "currency": "EUR",
+      "topRoles": ["Platform Engineer", "Data Engineer"], "topStack": ["Kubernetes", "Go", "Python"],
+      "demand": 80, "salary": 80, "remote": 88, "visa": 82, "tech": 87, "english": 93, "costOfLiving": 70,
+      "demandNote": "High remote share, English-first workplaces",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "ES", "name": "Spain", "flag": "🇪🇸",
+      "jobs": 5400, "office": 2400, "hybrid": 1300, "remoteCount": 1700, "remotePct": 31,
+      "medianSalaryUsd": 41000, "currency": "EUR",
+      "topRoles": ["Frontend Developer", "Full-stack Developer"], "topStack": ["TypeScript", "Java", "Python"],
+      "demand": 72, "salary": 60, "remote": 75, "visa": 88, "tech": 76, "english": 80, "costOfLiving": 80,
+      "demandNote": "Growing tech scene, fast visa for digital nomads",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "PT", "name": "Portugal", "flag": "🇵🇹",
+      "jobs": 3100, "office": 1200, "hybrid": 700, "remoteCount": 1200, "remotePct": 39,
+      "medianSalaryUsd": 36000, "currency": "EUR",
+      "topRoles": ["Backend Developer", "Mobile Developer"], "topStack": ["TypeScript", "Java", "Swift"],
+      "demand": 66, "salary": 58, "remote": 80, "visa": 90, "tech": 74, "english": 82, "costOfLiving": 78,
+      "demandNote": "Remote-friendly, D8 digital nomad visa",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "CZ", "name": "Czechia", "flag": "🇨🇿",
+      "jobs": 4200, "office": 2200, "hybrid": 800, "remoteCount": 1200, "remotePct": 29,
+      "medianSalaryUsd": 39000, "currency": "CZK",
+      "topRoles": ["Backend Developer", "QA Engineer"], "topStack": ["Java", "C#", "Python"],
+      "demand": 70, "salary": 54, "remote": 68, "visa": 91, "tech": 76, "english": 70, "costOfLiving": 82,
+      "demandNote": "Solid Java/engineering base, affordable",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "CA", "name": "Canada", "flag": "🇨🇦",
+      "jobs": 9700, "office": 3300, "hybrid": 2200, "remoteCount": 4200, "remotePct": 43,
+      "medianSalaryUsd": 95000, "currency": "CAD",
+      "topRoles": ["SRE", "Machine Learning Engineer"], "topStack": ["Python", "Terraform", "Go"],
+      "demand": 82, "salary": 85, "remote": 80, "visa": 80, "tech": 85, "english": 100, "costOfLiving": 65,
+      "demandNote": "Strong English, high remote share",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "AE", "name": "United Arab Emirates", "flag": "🇦🇪",
+      "jobs": 3900, "office": 2600, "hybrid": 500, "remoteCount": 800, "remotePct": 21,
+      "medianSalaryUsd": 72000, "currency": "AED",
+      "topRoles": ["Data Engineer", "Solutions Architect"], "topStack": ["Python", "SQL", "Azure"],
+      "demand": 64, "salary": 76, "remote": 35, "visa": 58, "tech": 78, "english": 86, "costOfLiving": 62,
+      "demandNote": "Tax-free salaries, mostly on-site",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "JP", "name": "Japan", "flag": "🇯🇵",
+      "jobs": 7600, "office": 4200, "hybrid": 2100, "remoteCount": 1300, "remotePct": 17,
+      "medianSalaryUsd": 62000, "currency": "JPY",
+      "topRoles": ["Frontend Developer", "Mobile Developer"], "topStack": ["Java", "Kotlin", "TypeScript"],
+      "demand": 76, "salary": 72, "remote": 40, "visa": 50, "tech": 92, "english": 58, "costOfLiving": 52,
+      "demandNote": "Deep engineering talent, Japanese an advantage",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "GE", "name": "Georgia", "flag": "🇬🇪",
+      "jobs": 1400, "office": 350, "hybrid": 250, "remoteCount": 800, "remotePct": 57,
+      "medianSalaryUsd": 26000, "currency": "GEL",
+      "topRoles": ["Backend Developer", "QA Engineer"], "topStack": ["TypeScript", "Python", "Java"],
+      "demand": 48, "salary": 38, "remote": 72, "visa": 94, "tech": 62, "english": 66, "costOfLiving": 88,
+      "demandNote": "1-year visa-free stay for most nationalities",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "IE", "name": "Ireland", "flag": "🇮🇪",
+      "jobs": 3600, "office": 1500, "hybrid": 700, "remoteCount": 1400, "remotePct": 39,
+      "medianSalaryUsd": 78000, "currency": "EUR",
+      "topRoles": ["Backend Developer", "Security Engineer"], "topStack": ["Python", "Go", "AWS"],
+      "demand": 70, "salary": 80, "remote": 90, "visa": 70, "tech": 84, "english": 100, "costOfLiving": 62,
+      "demandNote": "English-speaking, EU tech hub",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    },
+    {
+      "code": "SG", "name": "Singapore", "flag": "🇸🇬",
+      "jobs": 5200, "office": 3200, "hybrid": 800, "remoteCount": 1200, "remotePct": 23,
+      "medianSalaryUsd": 88000, "currency": "SGD",
+      "topRoles": ["Infrastructure Engineer", "Security Engineer"], "topStack": ["Bash", "Docker", "Terraform"],
+      "demand": 78, "salary": 82, "remote": 45, "visa": 68, "tech": 88, "english": 95, "costOfLiving": 50,
+      "demandNote": "Asia hub, high pay, mostly on-site",
+      "weights": { "demand": 0.25, "visa": 0.2, "salary": 0.2, "remote": 0.15, "tech": 0.1, "english": 0.05, "costOfLiving": 0.05 }
+    }
   ]
 }
